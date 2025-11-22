@@ -500,8 +500,8 @@ export default function App() {
                   const canDelete = isAdminMode || (user && user.id === booking.userId);
                   return (
                     <div key={booking.id} className={`relative overflow-hidden bg-gradient-to-br from-slate-900 to-slate-800 p-5 rounded-2xl shadow-2xl border transition-all flex flex-col gap-3 ${booking.status === 'rejected' ? 'opacity-80 border-white/10' : 'border-white/15 hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(0,0,0,0.5)]'}`}>
-                      <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent opacity-0 hover:opacity-40 transition-opacity" />
-                      <span className={`absolute left-0 top-3 h-12 w-1 rounded-full ${booking.status === 'approved' ? 'bg-emerald-400' : booking.status === 'rejected' ? 'bg-rose-400' : 'bg-amber-400'}`} />
+                      <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent opacity-0 hover:opacity-40 transition-opacity" />
+                      <span className={`pointer-events-none absolute left-0 top-3 h-12 w-1 rounded-full ${booking.status === 'approved' ? 'bg-emerald-400' : booking.status === 'rejected' ? 'bg-rose-400' : 'bg-amber-400'}`} />
                       <div className="flex justify-between items-start">
                         <div className="flex items-center gap-2 font-bold text-white">
                           <User size={18} className="text-slate-400" />
