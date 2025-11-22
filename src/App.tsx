@@ -25,10 +25,21 @@ interface Booking {
   userId?: string;   // Mapping depuis user_id (SQL)
 }
 
+interface ChatMessage {
+  id: string;
+  author: string;
+  content: string;
+  createdAt: string;
+}
+
 export default function App() {
   const [user, setUser] = useState<any>(null);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [currentDate, setCurrentDate] = useState(new Date());
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [chatAuthor, setChatAuthor] = useState('');
+  const [chatContent, setChatContent] = useState('');
+  const [chatSubmitting, setChatSubmitting] = useState(false);
 
   const resortName = 'Avoriaz';
 
@@ -75,21 +86,51 @@ export default function App() {
     initAuth();
   }, []);
 
+  const fetchChatMessages = async () => {
+    const { data, error } = await supabase
+      .from('messages')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(50);
+
+    if (error) {
+      console.error('Erreur chat:', error);
+      return;
+    }
+
+    if (data) {
+      const formatted: ChatMessage[] = data.map((item: any) => ({
+        id: item.id,
+        author: item.author,
+        content: item.content,
+        createdAt: item.created_at,
+      }));
+      setChatMessages(formatted.reverse());
+    }
+  };
+
   // --- Chargement des données & Realtime ---
   useEffect(() => {
     fetchBookings();
+    fetchChatMessages();
 
-    // Souscription aux changements en temps réel (INSERT, UPDATE, DELETE)
-    const channel = supabase
+    const bookingsChannel = supabase
       .channel('bookings-changes')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, (_payload) => {
-        // Pour faire simple, on recharge tout quand quelque chose change
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, () => {
         fetchBookings();
       })
       .subscribe();
 
+    const chatChannel = supabase
+      .channel('chat-messages')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, () => {
+        fetchChatMessages();
+      })
+      .subscribe();
+
     return () => {
-      supabase.removeChannel(channel);
+      supabase.removeChannel(bookingsChannel);
+      supabase.removeChannel(chatChannel);
     };
   }, []);
 
@@ -198,6 +239,39 @@ export default function App() {
       setNewEnd('');
     }
     setLoading(false);
+  };
+
+  const handleSendChatMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!chatAuthor.trim() || !chatContent.trim()) return;
+
+    setChatSubmitting(true);
+    const { data, error } = await supabase
+      .from('messages')
+      .insert([
+        {
+          author: chatAuthor.trim(),
+          content: chatContent.trim(),
+        }
+      ])
+      .select()
+      .single();
+
+    if (error) {
+      console.error('Erreur message', error);
+      alert("Impossible d'envoyer le message");
+    } else {
+      if (data) {
+        setChatMessages(prev => [...prev, {
+          id: data.id,
+          author: data.author,
+          content: data.content,
+          createdAt: data.created_at,
+        }]);
+      }
+      setChatContent('');
+    }
+    setChatSubmitting(false);
   };
 
   const updateStatus = async (id: string, status: BookingStatus) => {
@@ -317,6 +391,10 @@ export default function App() {
     <div className="min-h-screen bg-slate-950 text-slate-100 font-sans relative overflow-hidden">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(59,130,246,0.25),_transparent_60%)]" />
       <div className="absolute inset-x-0 bottom-0 h-96 bg-gradient-to-t from-blue-900/50 via-slate-900/30 to-transparent" />
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute inset-0 bg-[linear-gradient(120deg,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[length:120px_120px] opacity-20" />
+        <div className="absolute -top-10 right-10 w-72 h-72 bg-gradient-to-br from-cyan-500/20 via-transparent to-transparent blur-3xl" />
+      </div>
 
       <div className="relative z-10">
         <header className="px-4 pt-10 pb-6">
@@ -330,12 +408,14 @@ export default function App() {
                     </div>
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-[0.4em] text-slate-400">{resortName} · Portes du Soleil</p>
-                      <h1 className="text-3xl sm:text-4xl font-bold text-white">Réserve les séjours au chalet suspendu dans la neige</h1>
+                      <h1 className="text-3xl sm:text-4xl font-bold text-white">Planning de l'appartement à avoriaz</h1>
                     </div>
                   </div>
                   <p className="text-slate-300 leading-relaxed">
-                    Gère les demandes du chalet familial perché à Avoriaz. Visualise les semaines blanches,
-                    valide les séjours approuvés et garde une vue claire sur les disponibilités du domaine.
+                    Bonjour à tous, ce site a pour but de gérer le calendrier des reservations d'avoriaz.
+                    Il permet de voir rapidement quelles semaines sont disponibles et de valider son sejour au ski. 
+                    Le mode admin est réservé à mamie pour qu'elle puisse valider les reservations.
+                    Vous trouverez au bas de la page un forum pour échanger entre nous. 
                   </p>
                   <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
                     {isAdminMode ? (
@@ -419,7 +499,9 @@ export default function App() {
                 {bookings.map(booking => {
                   const canDelete = isAdminMode || (user && user.id === booking.userId);
                   return (
-                    <div key={booking.id} className={`bg-gradient-to-br from-slate-900 to-slate-800 p-5 rounded-2xl shadow-2xl border transition-all flex flex-col gap-3 ${booking.status === 'rejected' ? 'opacity-80 border-white/10' : 'border-white/15 hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(0,0,0,0.5)]'}`}>
+                    <div key={booking.id} className={`relative overflow-hidden bg-gradient-to-br from-slate-900 to-slate-800 p-5 rounded-2xl shadow-2xl border transition-all flex flex-col gap-3 ${booking.status === 'rejected' ? 'opacity-80 border-white/10' : 'border-white/15 hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(0,0,0,0.5)]'}`}>
+                      <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent opacity-0 hover:opacity-40 transition-opacity" />
+                      <span className={`absolute left-0 top-3 h-12 w-1 rounded-full ${booking.status === 'approved' ? 'bg-emerald-400' : booking.status === 'rejected' ? 'bg-rose-400' : 'bg-amber-400'}`} />
                       <div className="flex justify-between items-start">
                         <div className="flex items-center gap-2 font-bold text-white">
                           <User size={18} className="text-slate-400" />
@@ -451,6 +533,59 @@ export default function App() {
               </div>
             )}
           </div>
+
+          {/* Espace discussion */}
+          <section className="bg-gradient-to-br from-slate-900 to-slate-800 border border-white/10 rounded-3xl shadow-2xl p-6 space-y-6">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-xs uppercase tracking-[0.3em] text-slate-400">Forum</p>
+                <h3 className="text-xl font-bold text-white">Chat familial</h3>
+                <p className="text-sm text-slate-400">Messagerie pour s'organiser entre nous. Précisez votre prénom quand vous envoyez un message</p>
+              </div>
+            </div>
+
+            <div className="space-y-3 max-h-80 overflow-y-auto pr-2">
+              {chatMessages.length === 0 ? (
+                <div className="text-center text-slate-400 py-8">Pas encore de messages.</div>
+              ) : (
+                chatMessages.map(message => (
+                  <div key={message.id} className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm flex flex-col gap-1">
+                    <div className="flex items-center justify-between">
+                      <span className="text-white font-semibold">{message.author}</span>
+                      <span className="text-xs text-slate-400">{new Date(message.createdAt).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</span>
+                    </div>
+                    <p className="text-slate-200 whitespace-pre-line">{message.content}</p>
+                  </div>
+                ))
+              )}
+            </div>
+
+            <form onSubmit={handleSendChatMessage} className="grid gap-3 md:grid-cols-[200px_1fr_auto]">
+              <input
+                type="text"
+                placeholder="Prénom"
+                value={chatAuthor}
+                onChange={(e) => setChatAuthor(e.target.value)}
+                required
+                className="px-4 py-2 rounded-2xl bg-white text-slate-800 border border-white/30 focus:ring-2 focus:ring-sky-300 outline-none"
+              />
+              <textarea
+                placeholder="Message..."
+                value={chatContent}
+                onChange={(e) => setChatContent(e.target.value)}
+                required
+                rows={2}
+                className="px-4 py-2 rounded-2xl bg-white text-slate-800 border border-white/30 focus:ring-2 focus:ring-sky-300 outline-none"
+              />
+              <button
+                type="submit"
+                disabled={chatSubmitting}
+                className="px-5 py-2 rounded-2xl bg-gradient-to-r from-sky-400 via-cyan-500 to-blue-600 text-white font-semibold shadow-lg disabled:opacity-60"
+              >
+                {chatSubmitting ? 'Envoi...' : 'Envoyer'}
+              </button>
+            </form>
+          </section>
         </main>
       </div>
 
