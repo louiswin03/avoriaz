@@ -326,17 +326,17 @@ export default function App() {
   // --- UI Helpers ---
   const getStatusColor = (status: BookingStatus) => {
     switch (status) {
-      case 'approved': return 'bg-green-100 text-green-800 border-green-200';
-      case 'rejected': return 'bg-red-50 text-red-400 border-red-100 decoration-slice line-through';
-      default: return 'bg-amber-100 text-amber-800 border-amber-200';
+      case 'approved': return 'bg-emerald-500/20 text-emerald-100 border-emerald-500/30';
+      case 'rejected': return 'bg-rose-500/10 text-rose-300 border-rose-500/20 decoration-slice line-through opacity-70';
+      default: return 'bg-amber-500/20 text-amber-100 border-amber-500/30';
     }
   };
 
   const getCardStatusColor = (status: BookingStatus) => {
     switch (status) {
-        case 'approved': return 'bg-green-100 text-green-800 border-green-200';
-        case 'rejected': return 'bg-red-100 text-red-800 border-red-200';
-        default: return 'bg-amber-100 text-amber-800 border-amber-200';
+        case 'approved': return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
+        case 'rejected': return 'bg-rose-500/10 text-rose-400 border-rose-500/20';
+        default: return 'bg-amber-500/10 text-amber-400 border-amber-500/20';
       }
   }
 
@@ -362,21 +362,25 @@ export default function App() {
     const daysInMonth = getDaysInMonth(currentDate);
     const firstDay = getFirstDayOfMonth(currentDate);
     const days = [];
+    const today = new Date();
+    const isCurrentMonth = today.getMonth() === currentDate.getMonth() && today.getFullYear() === currentDate.getFullYear();
 
     // Jours vides
     for (let i = 0; i < firstDay; i++) {
-      days.push(<div key={`empty-${i}`} className="h-24 sm:h-32 bg-slate-50 border border-slate-200"></div>);
+      days.push(<div key={`empty-${i}`} className="min-h-[6rem] sm:h-32 bg-slate-900/30 border-r border-b border-white/5 last:border-r-0"></div>);
     }
 
     // Jours du mois
     for (let day = 1; day <= daysInMonth; day++) {
       const dayBookings = getBookingsForDay(day);
+      const isToday = isCurrentMonth && today.getDate() === day;
+
       days.push(
-        <div key={day} className="min-h-[6rem] sm:h-32 border border-slate-200 p-1 sm:p-2 relative hover:bg-slate-50 transition-colors bg-white group">
-          <span className="text-sm font-semibold text-slate-500 block mb-1">{day}</span>
-          <div className="flex flex-col gap-1 overflow-y-auto max-h-[calc(100%-1.5rem)] scrollbar-thin">
+        <div key={day} className={`min-h-[6rem] sm:h-32 border-r border-b border-white/5 p-2 sm:p-3 relative transition-colors group ${isToday ? 'bg-indigo-500/10' : 'hover:bg-white/5'}`}>
+          <span className={`text-sm font-semibold block mb-2 w-7 h-7 flex items-center justify-center rounded-full ${isToday ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-500/40' : 'text-slate-400'}`}>{day}</span>
+          <div className="flex flex-col gap-1.5 overflow-y-auto max-h-[calc(100%-2.5rem)] scrollbar-thin scrollbar-track-transparent scrollbar-thumb-white/10">
             {dayBookings.map(b => (
-              <div key={b.id} className={`text-xs p-1 rounded truncate border ${getStatusColor(b.status)}`} title={b.name}>
+              <div key={b.id} className={`text-[10px] sm:text-xs px-2 py-1 rounded-md border backdrop-blur-md shadow-sm truncate ${getStatusColor(b.status)}`} title={b.name}>
                 {b.name}
               </div>
             ))}
@@ -388,74 +392,85 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans relative overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(59,130,246,0.25),_transparent_60%)]" />
-      <div className="absolute inset-x-0 bottom-0 h-96 bg-gradient-to-t from-blue-900/50 via-slate-900/30 to-transparent" />
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute inset-0 bg-[linear-gradient(120deg,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[length:120px_120px] opacity-20" />
-        <div className="absolute -top-10 right-10 w-72 h-72 bg-gradient-to-br from-cyan-500/20 via-transparent to-transparent blur-3xl" />
-      </div>
+    <div className="min-h-screen bg-[#0F172A] text-slate-100 font-['Inter',sans-serif] relative overflow-hidden selection:bg-indigo-500/30">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-900/20 via-slate-950 to-slate-950" />
+      <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 brightness-100 contrast-150 mix-blend-overlay pointer-events-none"></div>
+
+      {/* Glow Effects */}
+      <div className="absolute -top-40 -right-40 w-96 h-96 bg-indigo-500/20 rounded-full blur-[100px] pointer-events-none" />
+      <div className="absolute top-40 -left-20 w-72 h-72 bg-sky-500/10 rounded-full blur-[80px] pointer-events-none" />
 
       <div className="relative z-10">
-        <header className="px-4 pt-10 pb-6">
-          <div className="max-w-6xl mx-auto space-y-6">
-            <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 border border-white/10 rounded-3xl shadow-[0_20px_45px_rgba(0,0,0,0.45)] overflow-hidden">
-              <div className="px-6 sm:px-10 py-8 flex flex-col lg:flex-row gap-8">
-                <div className="flex-1 space-y-5">
-                  <div className="flex items-center gap-4">
-                    <div className="p-3 rounded-2xl bg-gradient-to-br from-sky-400 to-cyan-500 text-white shadow-lg shadow-sky-900/40">
-                      <MapPin size={32} />
+        <header className="px-4 pt-10 pb-8">
+          <div className="max-w-6xl mx-auto space-y-8">
+            <div className="bg-slate-900/40 backdrop-blur-xl border border-white/10 rounded-[2rem] shadow-2xl overflow-hidden">
+              <div className="px-6 sm:px-10 py-8 flex flex-col lg:flex-row gap-8 lg:gap-12">
+                <div className="flex-1 space-y-6">
+                  <div className="flex items-start gap-5">
+                    <div className="p-3.5 rounded-2xl bg-gradient-to-br from-indigo-500 to-sky-500 text-white shadow-lg shadow-indigo-500/30">
+                      <MapPin size={28} strokeWidth={2.5} />
                     </div>
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-[0.4em] text-slate-400">{resortName} · Portes du Soleil</p>
-                      <h1 className="text-3xl sm:text-4xl font-bold text-white">Planning de l'appartement à avoriaz</h1>
+                      <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-300 mb-1">{resortName} · Portes du Soleil</p>
+                      <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight">Le Chalet</h1>
                     </div>
                   </div>
-                  <p className="text-slate-300 leading-relaxed">
-                    Bonjour à tous, ce site a pour but de gérer le calendrier des reservations d'avoriaz.
-                    Il permet de voir rapidement quelles semaines sont disponibles et de valider son sejour au ski. 
-                    Le mode admin est réservé à mamie pour qu'elle puisse valider les reservations.
-                    Vous trouverez au bas de la page un forum pour échanger entre nous. 
+                  <p className="text-slate-300 leading-relaxed text-lg max-w-2xl font-light">
+                    Bienvenue sur le planning familial. Consultez les disponibilités, réservez votre semaine de ski et discutez avec la famille.
                   </p>
-                  <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
+                  <div className="flex flex-col sm:flex-row gap-3 sm:items-center pt-2">
                     {isAdminMode ? (
-                      <button onClick={() => setIsAdminMode(false)} className="inline-flex items-center justify-center gap-2 rounded-2xl border border-emerald-500/60 bg-emerald-500/10 px-4 py-2 text-sm font-medium text-emerald-200 shadow-sm">
-                        <Unlock size={16} /> Responsable activé
+                      <button onClick={() => setIsAdminMode(false)} className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-2.5 text-sm font-medium text-emerald-300 shadow-sm transition-colors hover:bg-emerald-500/20">
+                        <Unlock size={18} /> Mode Responsable
                       </button>
                     ) : (
-                      <button onClick={() => setShowAdminLogin(true)} className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 shadow-sm hover:text-white/90">
-                        <Lock size={16} /> Admin
+                      <button onClick={() => setShowAdminLogin(true)} className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-5 py-2.5 text-sm font-medium text-slate-300 shadow-sm hover:bg-white/10 transition-colors">
+                        <Lock size={18} /> Admin
                       </button>
                     )}
-                    <button onClick={() => setIsModalOpen(true)} className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-sky-400 via-cyan-500 to-blue-600 px-6 py-3 text-white font-semibold shadow-xl shadow-cyan-500/40 transition-all hover:translate-y-0.5">
-                      <Plus size={20} /> <span className="hidden sm:inline">Nouvelle demande</span><span className="sm:hidden">Demander</span>
+                    <button onClick={() => setIsModalOpen(true)} className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-2.5 font-semibold shadow-lg shadow-indigo-500/20 transition-all hover:scale-[1.02]">
+                      <Plus size={20} /> <span className="hidden sm:inline">Nouvelle réservation</span><span className="sm:hidden">Réserver</span>
                     </button>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-4 w-full lg:w-[360px]">
-                  <div className="rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 border border-white/10 p-4 shadow-inner flex flex-col gap-2">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-300">Vue panoramique</p>
-                    <p className="text-2xl font-bold text-white">Massif d'Avoriaz</p>
-                    <span className="text-xs text-slate-400">Chalet familial perché</span>
-                  </div>
-                  <div className="rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 border border-white/10 p-4 shadow-inner flex flex-col gap-2">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-300">Accès</p>
-                    <p className="text-2xl font-bold text-white">Ski-in / Ski-out</p>
-                    <span className="text-xs text-slate-400">Pistes à la porte</span>
-                  </div>
-                  <div className="rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 border border-white/10 p-4 shadow-inner flex flex-col gap-2">
-                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300">
-                      <Clock size={16} className="text-amber-400" /> En attente
+                <div className="grid grid-cols-2 gap-3 w-full lg:w-[400px]">
+                  <div className="rounded-2xl bg-white/5 border border-white/5 p-5 backdrop-blur-sm flex flex-col justify-between hover:bg-white/10 transition-colors">
+                    <div className="flex justify-between items-start mb-2">
+                      <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Vue</p>
+                      <MapPin size={16} className="text-slate-500" />
                     </div>
-                    <p className="text-2xl font-bold text-white">{pendingCount}</p>
-                    <span className="text-xs text-slate-400">Demandes à valider</span>
-                  </div>
-                  <div className="rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 border border-white/10 p-4 shadow-inner flex flex-col gap-2">
-                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300">
-                      <Check size={16} className="text-emerald-400" /> Confirmées
+                    <div>
+                      <p className="text-xl font-bold text-white">Panoramique</p>
+                      <span className="text-xs text-slate-400">Sur les pistes</span>
                     </div>
-                    <p className="text-2xl font-bold text-white">{approvedCount}</p>
-                    <span className="text-xs text-slate-400">Séjours validés</span>
+                  </div>
+                  <div className="rounded-2xl bg-white/5 border border-white/5 p-5 backdrop-blur-sm flex flex-col justify-between hover:bg-white/10 transition-colors">
+                    <div className="flex justify-between items-start mb-2">
+                      <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Accès</p>
+                      <User size={16} className="text-slate-500" />
+                    </div>
+                    <div>
+                      <p className="text-xl font-bold text-white">Direct</p>
+                      <span className="text-xs text-slate-400">Ski-in / Ski-out</span>
+                    </div>
+                  </div>
+                  <div className="rounded-2xl bg-white/5 border border-white/5 p-5 backdrop-blur-sm flex flex-col justify-between hover:bg-white/10 transition-colors group">
+                    <div className="flex justify-between items-start mb-2">
+                      <p className="text-xs font-bold uppercase tracking-wider text-slate-400 group-hover:text-amber-400 transition-colors">En attente</p>
+                      <Clock size={16} className="text-slate-500 group-hover:text-amber-400 transition-colors" />
+                    </div>
+                    <div>
+                      <p className="text-3xl font-bold text-white">{pendingCount}</p>
+                    </div>
+                  </div>
+                  <div className="rounded-2xl bg-white/5 border border-white/5 p-5 backdrop-blur-sm flex flex-col justify-between hover:bg-white/10 transition-colors group">
+                    <div className="flex justify-between items-start mb-2">
+                      <p className="text-xs font-bold uppercase tracking-wider text-slate-400 group-hover:text-emerald-400 transition-colors">Confirmés</p>
+                      <Check size={16} className="text-slate-500 group-hover:text-emerald-400 transition-colors" />
+                    </div>
+                    <div>
+                      <p className="text-3xl font-bold text-white">{approvedCount}</p>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -463,67 +478,79 @@ export default function App() {
           </div>
         </header>
 
-        <main className="max-w-6xl mx-auto px-4 pb-16 space-y-10">
+        <main className="max-w-6xl mx-auto px-4 pb-20 space-y-12">
           {/* Navigation Calendrier */}
-          <div className="flex items-center justify-between bg-gradient-to-br from-slate-900 to-slate-800 border border-white/10 p-5 rounded-2xl shadow-2xl">
-            <button onClick={() => changeMonth(-1)} className="p-2.5 rounded-full border border-white/10 text-slate-200 hover:bg-white/5"><ChevronLeft size={22} /></button>
+          <div className="flex items-center justify-between p-2">
+             <button onClick={() => changeMonth(-1)} className="p-3 rounded-full border border-white/10 text-slate-300 hover:bg-white/5 hover:text-white transition-colors"><ChevronLeft size={24} /></button>
             <div className="text-center">
-              <p className="text-xs uppercase tracking-[0.3em] text-slate-400">Calendrier</p>
-              <h2 className="text-2xl font-bold text-white capitalize">{monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}</h2>
+              <h2 className="text-3xl font-bold text-white capitalize tracking-tight mb-1">{monthNames[currentDate.getMonth()]} <span className="text-slate-500 font-medium">{currentDate.getFullYear()}</span></h2>
             </div>
-            <button onClick={() => changeMonth(1)} className="p-2.5 rounded-full border border-white/10 text-slate-200 hover:bg-white/5"><ChevronRight size={22} /></button>
+            <button onClick={() => changeMonth(1)} className="p-3 rounded-full border border-white/10 text-slate-300 hover:bg-white/5 hover:text-white transition-colors"><ChevronRight size={24} /></button>
           </div>
 
           {/* Calendrier */}
-          <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 rounded-3xl shadow-2xl border border-white/10 overflow-hidden">
-            <div className="grid grid-cols-7 bg-gradient-to-r from-blue-900/60 to-slate-900/60 border-b border-white/10 text-center py-3 text-xs font-semibold uppercase tracking-widest text-slate-300">
+          <div className="bg-slate-900/40 backdrop-blur-md rounded-3xl shadow-2xl border border-white/10 overflow-hidden">
+            <div className="grid grid-cols-7 bg-white/5 border-b border-white/10 text-center py-4 text-xs font-bold uppercase tracking-widest text-slate-400">
               <div>Lun</div><div>Mar</div><div>Mer</div><div>Jeu</div><div>Ven</div><div>Sam</div><div>Dim</div>
             </div>
             <div className="grid grid-cols-7">{renderCalendar()}</div>
           </div>
 
           {/* Liste des demandes */}
-          <div className="space-y-4">
-            <div className="flex justify-between items-end">
+          <div className="space-y-6">
+            <div className="flex justify-between items-end px-2">
               <div>
-                <p className="text-xs uppercase tracking-[0.3em] text-slate-400">Demandes</p>
-                <h3 className="text-xl font-bold text-white flex items-center gap-2"><Clock size={20} className="text-sky-400" /> Toutes les demandes</h3>
+                <h3 className="text-2xl font-bold text-white flex items-center gap-3">
+                  <div className="p-2 bg-indigo-500/20 rounded-lg text-indigo-400"><Clock size={20} /></div>
+                  Demandes en cours
+                </h3>
               </div>
-              {!isAdminMode && bookings.length > 0 && <p className="text-xs text-slate-400 italic">Vous pouvez annuler vos propres demandes</p>}
+              {!isAdminMode && bookings.length > 0 && <p className="text-xs text-slate-500 font-medium">Gérez vos réservations</p>}
             </div>
             
             {bookings.length === 0 ? (
-              <div className="text-center py-12 bg-gradient-to-br from-slate-900 to-slate-800 rounded-3xl border border-white/10 text-slate-400 shadow-inner">Aucune réservation pour le moment.</div>
+              <div className="text-center py-16 bg-white/5 rounded-3xl border border-white/5 border-dashed text-slate-500">
+                <p className="text-lg">Aucune réservation pour le moment.</p>
+                <p className="text-sm mt-2">Soyez le premier à réserver !</p>
+              </div>
             ) : (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {bookings.map(booking => {
                   const canDelete = isAdminMode || (user && user.id === booking.userId);
                   return (
-                    <div key={booking.id} className={`relative overflow-hidden bg-gradient-to-br from-slate-900 to-slate-800 p-5 rounded-2xl shadow-2xl border transition-all flex flex-col gap-3 ${booking.status === 'rejected' ? 'opacity-80 border-white/10' : 'border-white/15 hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(0,0,0,0.5)]'}`}>
-                      <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent opacity-0 hover:opacity-40 transition-opacity" />
-                      <span className={`pointer-events-none absolute left-0 top-3 h-12 w-1 rounded-full ${booking.status === 'approved' ? 'bg-emerald-400' : booking.status === 'rejected' ? 'bg-rose-400' : 'bg-amber-400'}`} />
-                      <div className="flex justify-between items-start">
-                        <div className="flex items-center gap-2 font-bold text-white">
-                          <User size={18} className="text-slate-400" />
-                          <span className={booking.status === 'rejected' ? 'line-through text-slate-500' : ''}>{booking.name}</span>
+                    <div key={booking.id} className={`group relative overflow-hidden bg-slate-800/40 backdrop-blur-sm p-6 rounded-2xl border transition-all flex flex-col gap-4 ${booking.status === 'rejected' ? 'opacity-60 border-white/5 grayscale-[0.5]' : 'border-white/10 hover:border-white/20 hover:bg-slate-800/60 hover:shadow-xl hover:shadow-black/20'}`}>
+                      <div className="flex justify-between items-start relative z-10">
+                        <div className="flex items-center gap-3">
+                           <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm ${booking.status === 'approved' ? 'bg-gradient-to-br from-emerald-500 to-teal-600' : booking.status === 'rejected' ? 'bg-slate-600' : 'bg-gradient-to-br from-amber-500 to-orange-600'}`}>
+                             {booking.name.charAt(0).toUpperCase()}
+                           </div>
+                           <div>
+                              <p className={`font-semibold text-white ${booking.status === 'rejected' ? 'line-through text-slate-500' : ''}`}>{booking.name}</p>
+                              <p className="text-xs text-slate-400">Ski · Détente</p>
+                           </div>
                         </div>
-                        <span className={`text-xs px-2 py-1 rounded-full border font-medium ${getCardStatusColor(booking.status)}`}>{getStatusLabel(booking.status)}</span>
+                        <span className={`text-[10px] uppercase tracking-wider font-bold px-2 py-1 rounded border ${getCardStatusColor(booking.status)}`}>{getStatusLabel(booking.status)}</span>
                       </div>
-                      <div className="text-sm text-slate-300">
-                        Du <span className="font-semibold text-white">{new Date(booking.startDate).toLocaleDateString('fr-FR')}</span>
-                        {' '}au <span className="font-semibold text-white">{new Date(booking.endDate).toLocaleDateString('fr-FR')}</span>
-                      </div>
-                      <div className="flex items-center justify-between pt-3 border-t border-white/10 mt-auto">
-                        <div className="flex gap-2">
-                          {isAdminMode && booking.status !== 'approved' && <button onClick={() => updateStatus(booking.id, 'approved')} className="p-1.5 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 rounded-lg" title="Valider"><Check size={18} /></button>}
-                          {isAdminMode && booking.status !== 'rejected' && <button onClick={() => updateStatus(booking.id, 'rejected')} className="p-1.5 bg-orange-500/15 text-orange-300 hover:bg-orange-500/25 rounded-lg" title="Refuser"><X size={18} /></button>}
 
-                          {!isAdminMode && !canDelete && booking.status === 'pending' && <span className="text-xs text-slate-400 flex items-center gap-1"><Clock size={12}/> En attente</span>}
-                          {!isAdminMode && booking.status === 'approved' && <span className="text-xs text-emerald-400 flex items-center gap-1"><Check size={12}/> Confirmé</span>}
+                      <div className="relative z-10 py-2 border-t border-white/5 border-b my-1">
+                         <div className="flex justify-between text-sm text-slate-300">
+                            <span>Du {new Date(booking.startDate).toLocaleDateString('fr-FR', {day: 'numeric', month: 'short'})}</span>
+                            <span className="text-slate-500">➜</span>
+                            <span>Au {new Date(booking.endDate).toLocaleDateString('fr-FR', {day: 'numeric', month: 'short'})}</span>
+                         </div>
+                      </div>
+
+                      <div className="flex items-center justify-between mt-auto relative z-10">
+                        <div className="flex gap-2">
+                          {isAdminMode && booking.status !== 'approved' && <button onClick={() => updateStatus(booking.id, 'approved')} className="p-2 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20 rounded-lg transition-colors" title="Valider"><Check size={18} /></button>}
+                          {isAdminMode && booking.status !== 'rejected' && <button onClick={() => updateStatus(booking.id, 'rejected')} className="p-2 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 border border-rose-500/20 rounded-lg transition-colors" title="Refuser"><X size={18} /></button>}
+
+                          {!isAdminMode && !canDelete && booking.status === 'pending' && <span className="text-xs text-amber-400/80 bg-amber-400/10 px-2 py-1 rounded flex items-center gap-1.5"><Clock size={12}/> En attente</span>}
+                          {!isAdminMode && booking.status === 'approved' && <span className="text-xs text-emerald-400/80 bg-emerald-400/10 px-2 py-1 rounded flex items-center gap-1.5"><Check size={12}/> Confirmé</span>}
                         </div>
                         {canDelete && (
-                          <button onClick={() => handleDeleteClick(booking.id, booking.userId)} className={`p-1.5 rounded-lg transition-all flex items-center gap-1 ${deleteConfirmId === booking.id ? 'bg-red-500 text-white px-2' : 'text-slate-400 hover:text-red-400 hover:bg-red-500/10'}`}>
-                            <Trash2 size={18} /> {deleteConfirmId === booking.id && <span className="text-xs font-bold">Sûr ?</span>}
+                          <button onClick={() => handleDeleteClick(booking.id, booking.userId)} className={`p-2 rounded-lg transition-all flex items-center gap-2 ${deleteConfirmId === booking.id ? 'bg-red-500 text-white px-3' : 'text-slate-500 hover:text-red-400 hover:bg-red-500/10'}`}>
+                            <Trash2 size={18} /> {deleteConfirmId === booking.id && <span className="text-xs font-bold">Confirmer</span>}
                           </button>
                         )}
                       </div>
@@ -535,54 +562,58 @@ export default function App() {
           </div>
 
           {/* Espace discussion */}
-          <section className="bg-gradient-to-br from-slate-900 to-slate-800 border border-white/10 rounded-3xl shadow-2xl p-6 space-y-6">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <section className="bg-slate-900/40 backdrop-blur-xl border border-white/10 rounded-[2rem] shadow-2xl p-6 sm:p-8 space-y-8">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-white/10 pb-6">
               <div>
-                <p className="text-xs uppercase tracking-[0.3em] text-slate-400">Forum</p>
-                <h3 className="text-xl font-bold text-white">Chat familial</h3>
-                <p className="text-sm text-slate-400">Messagerie pour s'organiser entre nous. Précisez votre prénom quand vous envoyez un message</p>
+                <h3 className="text-2xl font-bold text-white">Chat Familial</h3>
+                <p className="text-slate-400 mt-1">L'espace pour s'organiser et partager.</p>
               </div>
             </div>
 
-            <div className="space-y-3 max-h-80 overflow-y-auto pr-2">
+            <div className="space-y-6 max-h-[500px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-white/10">
               {chatMessages.length === 0 ? (
-                <div className="text-center text-slate-400 py-8">Pas encore de messages.</div>
+                <div className="text-center text-slate-500 py-12 bg-white/5 rounded-2xl border border-dashed border-white/10">C'est calme ici... lancez la discussion !</div>
               ) : (
-                chatMessages.map(message => (
-                  <div key={message.id} className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm flex flex-col gap-1">
-                    <div className="flex items-center justify-between">
-                      <span className="text-white font-semibold">{message.author}</span>
-                      <span className="text-xs text-slate-400">{new Date(message.createdAt).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</span>
+                chatMessages.map((message, idx) => {
+                  // Astuce simple pour alterner visuellement (à défaut de vrai user ID)
+                  const isAlt = idx % 2 === 0;
+                  return (
+                    <div key={message.id} className={`flex flex-col ${isAlt ? 'items-start' : 'items-end'}`}>
+                      <div className={`max-w-[85%] sm:max-w-[70%] rounded-2xl p-4 shadow-sm ${isAlt ? 'bg-white/10 border border-white/5 rounded-bl-none' : 'bg-indigo-600 text-white rounded-br-none'}`}>
+                        <div className="flex items-baseline justify-between gap-4 mb-1">
+                           <span className={`font-bold text-sm ${isAlt ? 'text-indigo-300' : 'text-indigo-100'}`}>{message.author}</span>
+                           <span className={`text-[10px] opacity-60`}>{new Date(message.createdAt).toLocaleString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</span>
+                        </div>
+                        <p className={`text-sm leading-relaxed whitespace-pre-line ${isAlt ? 'text-slate-200' : 'text-white'}`}>{message.content}</p>
+                      </div>
                     </div>
-                    <p className="text-slate-200 whitespace-pre-line">{message.content}</p>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
 
-            <form onSubmit={handleSendChatMessage} className="grid gap-3 md:grid-cols-[200px_1fr_auto]">
+            <form onSubmit={handleSendChatMessage} className="bg-white/5 p-2 rounded-2xl border border-white/10 focus-within:bg-white/10 transition-colors flex flex-col sm:flex-row gap-2">
               <input
                 type="text"
-                placeholder="Prénom"
+                placeholder="Votre Prénom"
                 value={chatAuthor}
                 onChange={(e) => setChatAuthor(e.target.value)}
                 required
-                className="px-4 py-2 rounded-2xl bg-white text-slate-800 border border-white/30 focus:ring-2 focus:ring-sky-300 outline-none"
+                className="px-4 py-3 rounded-xl bg-transparent text-white placeholder-slate-500 focus:outline-none sm:w-40 border-b sm:border-b-0 sm:border-r border-white/10"
               />
-              <textarea
-                placeholder="Message..."
+              <input
+                placeholder="Écrivez votre message..."
                 value={chatContent}
                 onChange={(e) => setChatContent(e.target.value)}
                 required
-                rows={2}
-                className="px-4 py-2 rounded-2xl bg-white text-slate-800 border border-white/30 focus:ring-2 focus:ring-sky-300 outline-none"
+                className="flex-1 px-4 py-3 bg-transparent text-white placeholder-slate-500 focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={chatSubmitting}
-                className="px-5 py-2 rounded-2xl bg-gradient-to-r from-sky-400 via-cyan-500 to-blue-600 text-white font-semibold shadow-lg disabled:opacity-60"
+                className="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold shadow-lg disabled:opacity-50 transition-all flex items-center justify-center gap-2"
               >
-                {chatSubmitting ? 'Envoi...' : 'Envoyer'}
+                {chatSubmitting ? <span className="animate-spin">⌛</span> : <span>Envoyer</span>}
               </button>
             </form>
           </section>
@@ -590,46 +621,55 @@ export default function App() {
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-white/95 text-slate-800 backdrop-blur-2xl rounded-3xl shadow-2xl w-full max-w-md overflow-hidden">
-            <div className="bg-gradient-to-r from-sky-500 to-blue-600 p-6 text-white"><h3 className="text-xl font-bold">Planifier un séjour</h3></div>
-            <form onSubmit={handleAddBooking} className="p-6 space-y-4">
-              {formError && <div className="bg-red-50 border border-red-200 text-red-600 text-sm p-3 rounded-lg flex items-start gap-2"><AlertCircle size={18} /><div>{formError}</div></div>}
-              <div>
-                <label className="block text-sm font-medium text-slate-600 mb-1">C'est pour qui ?</label>
-                <input type="text" required placeholder="Ex: Tonton Michel" value={newName} onChange={(e) => setNewName(e.target.value)} className="w-full px-4 py-2 border border-slate-200 rounded-xl bg-white/70 text-slate-800 focus:border-sky-400 focus:ring-2 focus:ring-sky-100 outline-none" />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-slate-600 mb-1">Arrivée</label>
-                  <input type="date" required value={newStart} onChange={(e) => setNewStart(e.target.value)} className="w-full px-4 py-2 border border-slate-200 rounded-xl bg-white/70 text-slate-800 focus:border-sky-400 focus:ring-2 focus:ring-sky-100 outline-none" />
+        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 z-50 transition-all">
+          <div className="bg-slate-900 border border-white/10 text-slate-100 rounded-3xl shadow-2xl w-full max-w-md overflow-hidden relative">
+            <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-500 to-sky-500"></div>
+            <div className="p-8">
+              <h3 className="text-2xl font-bold mb-6 text-white">Planifier un séjour</h3>
+
+              <form onSubmit={handleAddBooking} className="space-y-5">
+                {formError && <div className="bg-rose-500/10 border border-rose-500/20 text-rose-300 text-sm p-4 rounded-xl flex items-start gap-3"><AlertCircle size={20} className="shrink-0" /><div>{formError}</div></div>}
+
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold text-slate-400">Pour qui est-ce ?</label>
+                  <input type="text" required placeholder="Ex: Famille Martin" value={newName} onChange={(e) => setNewName(e.target.value)} className="w-full px-4 py-3 border border-white/10 rounded-xl bg-white/5 text-white placeholder-slate-600 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all" />
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600 mb-1">Départ</label>
-                  <input type="date" required min={newStart} value={newEnd} onChange={(e) => setNewEnd(e.target.value)} className="w-full px-4 py-2 border border-slate-200 rounded-xl bg-white/70 text-slate-800 focus:border-sky-400 focus:ring-2 focus:ring-sky-100 outline-none" />
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-semibold text-slate-400">Arrivée</label>
+                    <input type="date" required value={newStart} onChange={(e) => setNewStart(e.target.value)} className="w-full px-4 py-3 border border-white/10 rounded-xl bg-white/5 text-white focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all [&::-webkit-calendar-picker-indicator]:invert" />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-semibold text-slate-400">Départ</label>
+                    <input type="date" required min={newStart} value={newEnd} onChange={(e) => setNewEnd(e.target.value)} className="w-full px-4 py-3 border border-white/10 rounded-xl bg-white/5 text-white focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all [&::-webkit-calendar-picker-indicator]:invert" />
+                  </div>
                 </div>
-              </div>
-              <div className="pt-4 flex gap-3">
-                <button type="button" onClick={() => { setIsModalOpen(false); setFormError(null); }} className="flex-1 px-4 py-2 border border-slate-200 text-slate-600 rounded-xl bg-white/60">Annuler</button>
-                <button type="submit" disabled={loading || !!formError} className="flex-1 px-4 py-2 bg-gradient-to-r from-sky-500 to-blue-600 text-white rounded-xl shadow-lg disabled:opacity-50">{loading ? 'Envoi...' : 'Envoyer'}</button>
-              </div>
-            </form>
+
+                <div className="pt-6 flex gap-3">
+                  <button type="button" onClick={() => { setIsModalOpen(false); setFormError(null); }} className="flex-1 px-4 py-3 border border-white/10 text-slate-400 rounded-xl hover:bg-white/5 transition-colors font-medium">Annuler</button>
+                  <button type="submit" disabled={loading || !!formError} className="flex-1 px-4 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl shadow-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all font-semibold">
+                    {loading ? 'Validation...' : 'Confirmer'}
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       )}
 
       {showAdminLogin && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-white/95 text-slate-800 backdrop-blur-2xl rounded-3xl shadow-2xl w-full max-w-xs p-6">
-            <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2"><Lock size={20} className="text-sky-500"/> Accès Responsable</h3>
-            <form onSubmit={handleAdminLogin} className="space-y-4">
-              <div>
-                <input type="password" autoFocus placeholder="Mot de passe..." value={adminPasswordInput} onChange={(e) => setAdminPasswordInput(e.target.value)} className="w-full px-4 py-2 border border-slate-200 rounded-xl bg-white/70 text-slate-800 focus:border-sky-400 focus:ring-2 focus:ring-sky-100 outline-none" />
-                <p className="text-xs text-slate-500 mt-1">Indice : "admin"</p>
+        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 z-50">
+          <div className="bg-slate-900 border border-white/10 text-slate-100 rounded-3xl shadow-2xl w-full max-w-sm p-8">
+            <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-3"><div className="p-2 bg-indigo-500/20 rounded-lg text-indigo-400"><Lock size={20}/></div> Accès Responsable</h3>
+            <form onSubmit={handleAdminLogin} className="space-y-5">
+              <div className="space-y-2">
+                <input type="password" autoFocus placeholder="Mot de passe" value={adminPasswordInput} onChange={(e) => setAdminPasswordInput(e.target.value)} className="w-full px-4 py-3 border border-white/10 rounded-xl bg-white/5 text-white placeholder-slate-600 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all" />
+                <p className="text-xs text-slate-500 px-1">Indice : "admin"</p>
               </div>
-              <div className="flex gap-2">
-                <button type="button" onClick={() => setShowAdminLogin(false)} className="flex-1 py-2 text-slate-600 border border-slate-200 rounded-xl bg-white/60">Annuler</button>
-                <button type="submit" className="flex-1 py-2 bg-gradient-to-r from-sky-500 to-blue-600 text-white rounded-xl shadow">Déverrouiller</button>
+              <div className="flex gap-3">
+                <button type="button" onClick={() => setShowAdminLogin(false)} className="flex-1 py-3 text-slate-400 border border-white/10 rounded-xl hover:bg-white/5 transition-colors font-medium">Fermer</button>
+                <button type="submit" className="flex-1 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl shadow font-semibold transition-all">Déverrouiller</button>
               </div>
             </form>
           </div>
